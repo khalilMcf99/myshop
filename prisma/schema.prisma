@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Product {
+  id              String      @id @default(cuid())
+  name            String
+  slug            String      @unique
+  description     String
+  price           Int
+  imageUrl        String?
+  active          Boolean     @default(true)
+  deliveryContent String
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  orders          OrderItem[]
+}
+
+model Order {
+  id                  String      @id @default(cuid())
+  stripeSessionId     String      @unique
+  stripePaymentIntent String?
+  customerEmail       String
+  customerName        String?
+  status              String      @default("pending")
+  totalAmount         Int
+  currency            String      @default("usd")
+  emailSentAt         DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  items               OrderItem[]
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String
+  productName String
+  price       Int
+  quantity    Int     @default(1)
+  order       Order   @relation(fields: [orderId], references: [id])
+  product     Product @relation(fields: [productId], references: [id])
+}
